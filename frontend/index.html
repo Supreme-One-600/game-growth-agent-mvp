@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>AI 游戏增长运营 Agent MVP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, "Microsoft YaHei", sans-serif; margin: 0; background: #f6f7fb; color: #222; }
+    header { background: #111827; color: white; padding: 22px 32px; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card { background: white; border-radius: 14px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+    button { background: #2563eb; color: white; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; margin: 6px 6px 6px 0; }
+    button.secondary { background: #374151; }
+    textarea, input { width: 100%; box-sizing: border-box; border: 1px solid #ddd; border-radius: 10px; padding: 10px; margin: 6px 0; }
+    pre { white-space: pre-wrap; background: #0b1020; color: #d1e7ff; padding: 14px; border-radius: 12px; max-height: 460px; overflow: auto; }
+    .muted { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI 游戏增长运营与广告素材自动化 Agent 系统</h1>
+    <div class="muted">多 Agent 协作 / 飞书 / 企业微信 / 广告数据分析 / 社群运营 / 日报复盘</div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card">
+        <h2>1. 初始化数据</h2>
+        <p class="muted">导入示例广告数据和玩家反馈。</p>
+        <button onclick="seed()">初始化示例数据</button>
+      </section>
+
+      <section class="card">
+        <h2>2. 广告素材生成</h2>
+        <input id="gameName" value="幻境远征" />
+        <input id="gameType" value="MMORPG" />
+        <input id="audience" value="25-35岁男性，偏好高爆率、战力成长和跨服团战" />
+        <input id="points" value="高爆率,跨服团战,上线送神装" />
+        <button onclick="creative()">生成广告创意</button>
+      </section>
+
+      <section class="card">
+        <h2>3. 投放数据分析</h2>
+        <button onclick="analyzeAds()">分析广告数据</button>
+      </section>
+
+      <section class="card">
+        <h2>4. 社群运营话术</h2>
+        <input id="segment" value="沉默7天用户" />
+        <input id="scene" value="回流召回" />
+        <input id="activity" value="周末登录送十连抽，回归用户额外领取神装礼包" />
+        <button onclick="community()">生成社群话术</button>
+      </section>
+
+      <section class="card">
+        <h2>5. 客服问答</h2>
+        <textarea id="question">我充值后没有到账怎么办？</textarea>
+        <button onclick="cs()">生成客服回复</button>
+      </section>
+
+      <section class="card">
+        <h2>6. 日报与推送</h2>
+        <button onclick="daily()">生成日报</button>
+        <button class="secondary" onclick="dailyPush()">生成并推送日报</button>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>输出结果</h2>
+      <pre id="out">等待操作...</pre>
+    </section>
+  </main>
+
+<script>
+const out = document.getElementById("out");
+
+async function post(url, body) {
+  out.textContent = "运行中...";
+  const res = await fetch(url, {
+    method: "POST",
+    headers: body ? {"Content-Type": "application/json"} : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json();
+  out.textContent = JSON.stringify(data, null, 2);
+}
+
+function seed() { post("/api/seed"); }
+
+function creative() {
+  post("/api/creative/generate", {
+    game_name: document.getElementById("gameName").value,
+    game_type: document.getElementById("gameType").value,
+    target_audience: document.getElementById("audience").value,
+    selling_points: document.getElementById("points").value.split(","),
+    count: 5
+  });
+}
+
+function analyzeAds() { post("/api/ads/analyze"); }
+
+function community() {
+  post("/api/community/message", {
+    game_name: document.getElementById("gameName").value,
+    user_segment: document.getElementById("segment").value,
+    scene: document.getElementById("scene").value,
+    activity_info: document.getElementById("activity").value
+  });
+}
+
+function cs() {
+  post("/api/cs/answer", {
+    game_name: document.getElementById("gameName").value,
+    question: document.getElementById("question").value,
+    faq_context: "充值未到账通常与支付渠道回调延迟有关。请玩家提供角色ID、区服、订单号、支付截图，客服核实后处理。"
+  });
+}
+
+function daily() { post("/api/report/daily"); }
+function dailyPush() { post("/api/report/daily/push"); }
+</script>
+</body>
+</html>
